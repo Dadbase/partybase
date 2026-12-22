@@ -53,7 +53,7 @@ Keep these; Partybase works with them rather than replacing them:
 
 ## Sidebar
 
-The top of the sidebar shows **Party active 1:02:03** and the current leader. The timer counts from when the longest-standing current member joined the party. Below that are six tabs in three rows: Overview and Party info, DPS and Targets, Tiles and Metronome. The sidebar opens on Overview.
+The top of the sidebar shows **Party active 1:02:03** and the current leader. The timer counts from when the longest-standing current member joined the party. Below that are the tabs: Overview and Party info, DPS and Targets, Tiles and Metronome, and Loot across the bottom. The sidebar opens on Overview.
 
 ### Themes
 
@@ -143,6 +143,29 @@ The party's targets, each as a card, with the focused one's 3D model at the top.
   - **DPS:** the monster's meters in the current (or last) fight, one per phase, with each player's damage, DPS and share.
   - **Defence:** its defence now and at full, and the lowest it can go, from the defence tracker. For bosses the tracker follows, "now" counts the specs that landed; for other monsters it is their Defence level from the monster data, with no floor. Then two spec plans to take it to that floor, using only the spec weapons party members carry and their spec energy: **Best plan** (one spec at a time, the biggest drain next, so the fewest specs) and **Everyone specs at once** (every member specs together each round, with the number of rounds). Plans assume every spec hits, and end with the BGS damage still needed. **Who has what** lists which members carry each spec weapon.
   - **Stats:** every stat in the monster data: hitpoints, levels, attack speed and styles, max hits, weakness and all defence bonuses.
+
+### Loot
+
+The party's drops this session, what they are worth, and who owes whom. See [Loot and splits](#loot-and-splits).
+
+- **Session picker:** the current session, or one of the ones before it.
+- **Who owes whom:** the fewest payments that settle every split drop. **mark paid** takes a payment off the list, **undo** puts it back.
+- **Loot:** what each member got, small drops included, the total, and how much of it is split.
+- **Drops:** newest first, with each one's owner, value and share. Click a drop to see where it came from, split it or not, set what it sold for, and tick who shares it.
+- **Copy split** copies the split drops and payments as text. **New session** starts an empty one.
+
+## Loot and splits
+
+- **What counts:** your drops, chests and raid rewards while you are in a party. The game only shows each player their own loot, so members without Partybase don't show. Monster drops always count; raid, Barrows and other chests need RuneLite's **Loot Tracker** plugin, which is on by default.
+- **Which drops are split:** those worth at least **Split drops from** (1m by default). Smaller ones belong to whoever got them. Drops under 100,000 are not listed, only added to that member's total.
+- **Who shares a drop:** everyone who was in the party and logged in when it dropped, including members without Partybase. Someone who joins later gets no part of earlier drops, and someone who leaves keeps their part. Change it per drop with the tick boxes.
+- **Value:** the Grand Exchange price when it dropped, less the 2% tax (at most 5m each; turn it off with **Take off tax**). **Set value** changes it to what it really sold for. Untradeable items have no price and are left out.
+- **Who can change a drop:** its owner and the party leader. A payment can be marked by either side of it, or the leader. Everyone sees the change.
+- **The leader's settings count** for the whole party: **Split drops from** and **Take off tax**. A change applies to new drops.
+- **Sessions:** joining a different party starts a new session, and the leader can start one for everyone. Going back to the same party within 12 hours goes on with its session. The last 20 sessions are kept after you leave or restart; changes to an older one only change your own copy.
+- **Members who join or reconnect** get the whole session from the leader.
+
+Partybase only keeps the books. It never trades or moves coins.
 
 ## Defence plans
 
@@ -272,6 +295,7 @@ All settings are in the Partybase config panel, in these sections:
 | DPS: overlay | Show overlay, compact mode, max bars, width, hide when empty, your bar colour, overall meter, boss meter, Max hit column |
 | Metronome, Metronome: ... | Show metronome, sync with party leader, only in a party, take over Visual Metronome, keep in sync with Visual Metronome, and Visual Metronome's display, colour, cycle and hotkey settings |
 | Pings, Pings: Alerts, Pings: Compatibility | Ping hotkey, hotkey-only wheel, quick ping, duration, sounds and volume, chat lines, minimap blips, alert cooldown, vanilla fallback |
+| Loot | Track party loot, the smallest drop that is split, take off tax |
 | Party potions | Highlight my, party and unknown potions, highlight style, outline width, pickup message |
 | Vengeance | Hide Cast Vengeance Other on ironmen and on members who already have Vengeance |
 | CoX: Ice Demon kindling | Track kindling, counts above braziers and heads, party panel, colours and font size |
@@ -292,6 +316,7 @@ All party data goes through a party server: RuneLite's, or your own relay server
 | `PartybaseTilePack` | A shared tile pack, in parts |
 | `PartybaseTilePackRemove` | Unshare a pack, or (leader) clear every shared pack |
 | `PartybasePartyTiles` | The leader's party tiles: set, put, remove or clear |
+| `PartybaseLootMessage` | Your drops, small loot total and payments; from the leader, everyone's, the session and the split rules |
 | `PartybaseMetronomeSync` | The leader's metronome: on each cycle start, setting change or reset, and every 10 ticks |
 | `PartybasePing` | A ping: its type, its tile and, in instances, its instance template tile |
 | `PartybasePotionDrop` | A raid potion you dropped: item, tile and owner |
@@ -316,7 +341,7 @@ Partybase makes no web requests. It never calls the OSRS Wiki or any other websi
 
 ## Data
 
-Fight history, personal bests and monster stats are stored per account in `.runelite/plugin-data/partybase/`.
+Fight history, personal bests and monster stats are stored per account in `.runelite/plugin-data/partybase/`. Loot sessions are in `loot.json` in the same folder.
 
 ## Development
 
@@ -349,6 +374,7 @@ To let friends test without a dev setup, run `tools/make-test-build.ps1 -Version
 - `kindling`: Ice Demon kindling (`KindlingModule`), from Team Kindling Tracker.
 - `kephri`: the Kephri pooper rotation (`KephriModule`, `PoopRotation`), from Who's Gonna Poop.
 - `targets`: the Targets tab (`TargetsModule`): `MonsterData` (monster stats), `PartyGear` (spec weapons), and the 3D model renderer in `targets.render`, from Model Popout.
+- `loot`: the Loot tab (`LootModule`). `LootSession` works out the split, and `LootBook` decides which messages may change it.
 - `tiles`: tile pack sharing and party tiles (`TileModule`, `PartyTiles`); `TilePacksSource` reads the Tile Packs plugin's data, and `SharedTilesOverlay` is ported from it.
 
 Each feature is a `PartybaseModule`: a Guice singleton that `PartybasePlugin` starts and registers on the event bus, then stops in reverse order. `PartyLink` starts before the modules and stops after them. All settings live in `PartybaseConfig`. Party messages are named `Partybase*`.

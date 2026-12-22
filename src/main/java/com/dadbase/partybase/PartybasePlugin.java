@@ -33,6 +33,7 @@ import com.dadbase.partybase.defence.DefenceModule;
 import com.dadbase.partybase.dps.DpsModule;
 import com.dadbase.partybase.kephri.KephriModule;
 import com.dadbase.partybase.kindling.KindlingModule;
+import com.dadbase.partybase.loot.LootModule;
 import com.dadbase.partybase.metronome.MetronomeModule;
 import com.dadbase.partybase.party.PartyLink;
 import com.dadbase.partybase.party.PartybaseMember;
@@ -196,6 +197,11 @@ public class PartybasePlugin extends Plugin
 	@Inject
 	private TargetsModule targets;
 
+	/** The Loot tab: the party's drops and who owes whom. */
+	@Getter
+	@Inject
+	private LootModule loot;
+
 	/** Raid potions on the ground by owner (ported from Party Potion Tracker). */
 	@Inject
 	private PotionModule potions;
@@ -253,7 +259,7 @@ public class PartybasePlugin extends Plugin
 
 		// the party first: the modules register their messages with it
 		partyLink.startUp();
-		modules = Arrays.asList(dps, defence, metronome, tiles, pings, targets, potions, vengeGuard, kindling, kephri, overlapCheck);
+		modules = Arrays.asList(dps, defence, metronome, tiles, pings, targets, loot, potions, vengeGuard, kindling, kephri, overlapCheck);
 		for (PartybaseModule module : modules)
 		{
 			module.startUp(this);

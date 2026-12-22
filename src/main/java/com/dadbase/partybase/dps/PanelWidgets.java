@@ -44,16 +44,16 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import net.runelite.client.ui.FontManager;
 
-/** The small Swing pieces both panel tabs are built from. Swing thread only. */
-final class PanelWidgets
+/** The small Swing pieces the DPS and Loot tabs are built from. Swing thread only. */
+public final class PanelWidgets
 {
-	static final Color GOLD = Themes.ACCENT;
+	public static final Color GOLD = Themes.ACCENT;
 
 	private PanelWidgets()
 	{
 	}
 
-	static JButton button(String text, String tip, Runnable action)
+	public static JButton button(String text, String tip, Runnable action)
 	{
 		JButton b = new JButton(text);
 		b.setToolTipText(tip);
@@ -64,7 +64,7 @@ final class PanelWidgets
 		return b;
 	}
 
-	static JLabel small(String text, Color color)
+	public static JLabel small(String text, Color color)
 	{
 		JLabel l = new JLabel(text);
 		l.setFont(FontManager.getRunescapeSmallFont());
@@ -73,7 +73,7 @@ final class PanelWidgets
 		return l;
 	}
 
-	static JLabel bold(String text, Color color)
+	public static JLabel bold(String text, Color color)
 	{
 		JLabel l = new JLabel(text);
 		l.setFont(FontManager.getRunescapeBoldFont());
@@ -82,7 +82,7 @@ final class PanelWidgets
 	}
 
 	/** A gray hint in the default font. */
-	static JLabel note(String text)
+	public static JLabel note(String text)
 	{
 		JLabel l = new JLabel(text);
 		l.setForeground(Themes.MUTED);
@@ -91,7 +91,7 @@ final class PanelWidgets
 	}
 
 	/** A dark card that holds lines. */
-	static JPanel section()
+	public static JPanel section()
 	{
 		// never taller than its lines, also when the panel has room to spare
 		JPanel p = new JPanel(new GridLayout(0, 1, 0, 1))
@@ -108,13 +108,13 @@ final class PanelWidgets
 		return p;
 	}
 
-	static JComponent line(String key, String value)
+	public static JComponent line(String key, String value)
 	{
 		return line(key, value, null);
 	}
 
 	/** A title on the left and a small gray action word ("hide", "reset") on the right; a click runs it. */
-	static JComponent actionRow(JLabel title, String action, String tip, Runnable onClick)
+	public static JComponent actionRow(JLabel title, String action, String tip, Runnable onClick)
 	{
 		JPanel row = new JPanel(new BorderLayout());
 		row.setOpaque(false);
@@ -132,7 +132,7 @@ final class PanelWidgets
 	}
 
 	/** A right-click menu with one item, on the component and everything in it. */
-	static void rightClickMenu(JComponent c, String item, Runnable onClick)
+	public static void rightClickMenu(JComponent c, String item, Runnable onClick)
 	{
 		JPopupMenu menu = new JPopupMenu();
 		JMenuItem menuItem = new JMenuItem(item);
@@ -158,7 +158,7 @@ final class PanelWidgets
 	}
 
 	/** A hand cursor, and a left click runs {@code onClick}. Labels with a tooltip catch clicks, so they get it too. */
-	static void clickable(Component c, Runnable onClick)
+	public static void clickable(Component c, Runnable onClick)
 	{
 		c.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		c.addMouseListener(new MouseAdapter()
@@ -183,7 +183,7 @@ final class PanelWidgets
 	}
 
 	/** A key on the left and a value on the right; {@code highlight} colors both. */
-	static JComponent line(String key, String value, Color highlight)
+	public static JComponent line(String key, String value, Color highlight)
 	{
 		JPanel p = new JPanel(new BorderLayout());
 		p.setOpaque(false);

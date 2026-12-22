@@ -1957,6 +1957,28 @@ public interface PartybaseConfig extends Config
 		return 16;
 	}
 
+	@ConfigSection(name = "Loot", description = "The party's drops and who owes whom, in the Loot tab", position = 15)
+	String lootSection = "loot";
+
+	@ConfigItem(keyName = "lootTracker", name = "Track party loot", description = "Count your drops while you are in a party and share them with it", position = 1, section = lootSection)
+	default boolean lootTracker()
+	{
+		return true;
+	}
+
+	@Range(max = Integer.MAX_VALUE)
+	@ConfigItem(keyName = "lootSplitMin", name = "Split drops from", description = "Drops worth at least this many coins are split; smaller ones are kept. In a party the leader's setting counts.", position = 2, section = lootSection)
+	default int lootSplitMin()
+	{
+		return 1_000_000;
+	}
+
+	@ConfigItem(keyName = "lootAfterTax", name = "Take off tax", description = "Value drops at their Grand Exchange price less the 2% tax (at most 5m each). In a party the leader's setting counts.", position = 3, section = lootSection)
+	default boolean lootAfterTax()
+	{
+		return true;
+	}
+
 	@ConfigSection(name = "ToA: Kephri poopers", description = "Whose turn it is to take Kephri's dung attack (from Who's Gonna Poop)", position = 82, closedByDefault = true)
 	String kephriSection = "kephri";
 
