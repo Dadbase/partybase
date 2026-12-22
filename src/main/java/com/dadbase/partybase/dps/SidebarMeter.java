@@ -24,6 +24,7 @@
  */
 package com.dadbase.partybase.dps;
 
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -77,7 +78,7 @@ class SidebarMeter extends JComponent
 		try
 		{
 			// never compact: the sidebar has room for every column
-			size = overlay.draw(g, width, false, false);
+			size = overlay.draw(g, width, false, false, Themes.METER_HEADER);
 		}
 		finally
 		{

@@ -24,6 +24,7 @@
  */
 package com.dadbase.partybase.dps;
 
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -34,7 +35,6 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -42,13 +42,12 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /** The small Swing pieces both panel tabs are built from. Swing thread only. */
 final class PanelWidgets
 {
-	static final Color GOLD = new Color(255, 196, 0);
+	static final Color GOLD = Themes.ACCENT;
 
 	private PanelWidgets()
 	{
@@ -86,7 +85,7 @@ final class PanelWidgets
 	static JLabel note(String text)
 	{
 		JLabel l = new JLabel(text);
-		l.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		l.setForeground(Themes.MUTED);
 		l.setAlignmentX(JComponent.LEFT_ALIGNMENT);
 		return l;
 	}
@@ -103,8 +102,8 @@ final class PanelWidgets
 				return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
 			}
 		};
-		p.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		p.setBorder(BorderFactory.createEmptyBorder(5, 6, 5, 6));
+		p.setBackground(Themes.CARD);
+		p.setBorder(Themes.card(5, 6, 5, 6));
 		p.setAlignmentX(JComponent.LEFT_ALIGNMENT);
 		return p;
 	}
@@ -126,7 +125,7 @@ final class PanelWidgets
 		{
 			return row;
 		}
-		row.add(small(action, ColorScheme.LIGHT_GRAY_COLOR), BorderLayout.EAST);
+		row.add(small(action, Themes.MUTED), BorderLayout.EAST);
 		row.setToolTipText(tip);
 		clickable(row, onClick);
 		return row;
@@ -189,10 +188,10 @@ final class PanelWidgets
 		JPanel p = new JPanel(new BorderLayout());
 		p.setOpaque(false);
 		JLabel keyLabel = new JLabel(key);
-		keyLabel.setForeground(highlight != null ? highlight : ColorScheme.LIGHT_GRAY_COLOR);
+		keyLabel.setForeground(highlight != null ? highlight : Themes.MUTED);
 		keyLabel.setFont(FontManager.getRunescapeSmallFont());
 		JLabel valueLabel = new JLabel(value);
-		valueLabel.setForeground(highlight != null ? highlight : Color.WHITE);
+		valueLabel.setForeground(highlight != null ? highlight : Themes.TITLE);
 		valueLabel.setFont(FontManager.getRunescapeSmallFont());
 		// in the center the key gets what the value leaves and ends with "..." instead of overlapping it
 		keyLabel.setToolTipText(key);

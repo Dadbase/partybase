@@ -26,6 +26,7 @@ package com.dadbase.partybase.ui;
 
 import com.dadbase.partybase.PartybasePlugin;
 import com.dadbase.partybase.data.GameItem;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.util.Arrays;
@@ -41,7 +42,7 @@ public class PlayerInventoryPanel extends JPanel
 {
 	private static final Dimension INVI_SLOT_SIZE = new Dimension(50, 42);
 	private static final Dimension PANEL_SIZE = new Dimension(PluginPanel.PANEL_WIDTH - 14, 296);
-	private static final Color INVI_BACKGROUND = new Color(62, 53, 41);
+	private static final Color INVI_BACKGROUND = Themes.SLOTS;
 
 	private final ItemManager itemManager;
 

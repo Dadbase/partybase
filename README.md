@@ -55,6 +55,23 @@ Keep these; Partybase works with them rather than replacing them:
 
 The top of the sidebar shows **Party active 1:02:03** and the current leader. The timer counts from when the longest-standing current member joined the party. Below that are six tabs in three rows: Overview and Party info, DPS and Targets, Tiles and Metronome. The sidebar opens on Overview.
 
+### Themes
+
+**Sidebar theme**, at the top of the settings, changes the sidebar's colours and the shape of its tabs, cards and buttons. It applies straight away and only changes Partybase's own sidebar, not the game screen, the overlays or other plugins' panels. It is only for you; nothing is sent to the party.
+
+| Theme | Look |
+| --- | --- |
+| RuneLite (default) | RuneLite's grays with gold headings, and tabs with a line under them |
+| Old School | The game's brown stone interface: raised stone tabs and buttons, orange headings, the open tab in red |
+| Midnight | Dark blue with rounded cards, and the open tab as a blue pill |
+| Theatre of Blood | Dark crimson with a red stripe along cards and the open tab |
+| Chambers of Xeric | Dark green with a green stripe along cards and the open tab |
+| Tombs of Amascut | Sandstone tabs and buttons with turquoise headings |
+
+![The Overview tab in each theme](images/themes.png)
+
+Player bar colours, target icons and warnings such as a paused clock keep their colours in every theme.
+
 ### Overview
 
 Only what matters mid-fight: the DPS meter (the same one as the overlay) and the defence of the boss the defence tracker follows now, with the lowest it can go and, when it is lowered, its magic level. The other tabs hold the details.
@@ -236,6 +253,7 @@ All settings are in the Partybase config panel, in these sections:
 
 | Section | What it covers |
 | --- | --- |
+| Sidebar theme | The look of the sidebar, see [Themes](#themes) |
 | Party server | Server URL and key for a custom relay server; empty uses RuneLite's party server |
 | Party info | Sidebar icon, party controls, passphrase, expanding members, virtual levels, worlds, the not-in-a-party reminder |
 | DPS: party | Sharing, counting others, raid party and own party, how long dead marks last, leave on logout, chat colour |
@@ -308,6 +326,7 @@ To let friends test without a dev setup, run `tools/make-test-build.ps1 -Version
 ### Code layout
 
 - `com.dadbase.partybase`: the plugin, its config and the sidebar panel. The `data` and `ui` packages hold the Party info code from Party Panel.
+- `ui.theme`: the sidebar themes. Panels take their colours and card borders from `Themes`, whose colours follow the chosen theme; to add a theme, add a line to `Theme`.
 - `party`: `PartyLink`, the one party API every feature uses. It is backed by RuneLite's party or a relay server, and posts Partybase party events (`party.events`) in both cases. No other package uses RuneLite's `PartyService`, `WSClient` or party events.
 - `dps`: the DPS meter, party leader and marked targets (`DpsModule`), from GoldenDPS.
 - `defence`: the defence tracker (`DefenceModule`), from Better Party Defence. It is the only defence tracking: the Targets tab and the spec planner (`DefencePlanner`) read its numbers and drain rules.

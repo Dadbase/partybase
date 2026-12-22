@@ -25,6 +25,7 @@
 package com.dadbase.partybase.ui;
 
 import com.dadbase.partybase.data.PartyPlayer;
+import com.dadbase.partybase.ui.theme.Themes;
 import com.google.common.base.Strings;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -48,7 +49,6 @@ import net.runelite.api.Constants;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.SpriteID;
 import net.runelite.client.game.SpriteManager;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.util.ImageUtil;
 
@@ -149,7 +149,7 @@ public class PlayerBanner extends JPanel
 		c.ipady = 4;
 
 		// Add avatar label regardless of if one exists just to have UI matching
-		iconLabel.setBorder(new MatteBorder(1, 1, 1, 1, ColorScheme.DARKER_GRAY_HOVER_COLOR));
+		iconLabel.setBorder(new MatteBorder(1, 1, 1, 1, Themes.HOVER));
 		iconLabel.setPreferredSize(ICON_SIZE);
 		iconLabel.setMinimumSize(ICON_SIZE);
 		iconLabel.setOpaque(false);

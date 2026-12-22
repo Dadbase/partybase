@@ -27,6 +27,7 @@ package com.dadbase.partybase.ui.prayer;
 import com.dadbase.partybase.data.PartyPlayer;
 import com.dadbase.partybase.data.PrayerData;
 import com.dadbase.partybase.data.Prayers;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -49,7 +50,7 @@ import net.runelite.client.ui.PluginPanel;
 public class PlayerPrayerPanel extends JPanel
 {
 	private static final Dimension PANEL_SIZE = new Dimension(PluginPanel.PANEL_WIDTH - 14, 296);
-	private static final Color BACKGROUND = new Color(62, 53, 41);
+	private static final Color BACKGROUND = Themes.SLOTS;
 
 	private static final int MAX_COLUMNS = 5;
 

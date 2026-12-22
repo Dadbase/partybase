@@ -49,9 +49,9 @@ import static net.runelite.api.Skill.STRENGTH;
 import static net.runelite.api.Skill.THIEVING;
 import static net.runelite.api.Skill.WOODCUTTING;
 import com.dadbase.partybase.data.PartyPlayer;
+import com.dadbase.partybase.ui.theme.Themes;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.util.HashMap;
 import java.util.List;
@@ -127,12 +127,12 @@ public class PlayerSkillsPanel extends JPanel
 
 		this.setMinimumSize(PANEL_SIZE);
 		this.setPreferredSize(PANEL_SIZE);
-		this.setBackground(new Color(62, 53, 41));
+		this.setBackground(Themes.SLOTS);
 
 		this.setLayout(new DynamicGridLayout(2, 1, 0, 0));
 
 		skillsPanel.setLayout(new DynamicGridLayout(8, 3, 2, 0));
-		skillsPanel.setBackground(new Color(62, 53, 41));
+		skillsPanel.setBackground(Themes.SLOTS);
 		int totalLevel = 0;
 		for (final Skill s : SKILLS)
 		{

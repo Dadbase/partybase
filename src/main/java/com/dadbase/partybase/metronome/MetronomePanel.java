@@ -24,6 +24,7 @@
  */
 package com.dadbase.partybase.metronome;
 
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.GridLayout;
@@ -37,14 +38,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /** The Metronome tab: turn it on, follow the leader, and pick 1-10 ticks per cycle. Swing thread only. */
 class MetronomePanel extends JPanel
 {
 	static final int MAX_TICKS = 10;
-	private static final Color GOLD = new Color(255, 196, 0);
+	private static final Color GOLD = Themes.ACCENT;
 
 	private final MetronomeModule metronome;
 	private final JCheckBox show = new JCheckBox("Show metronome");
@@ -60,13 +60,13 @@ class MetronomePanel extends JPanel
 		this.metronome = metronome;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(new EmptyBorder(8, 8, 8, 8));
-		setBackground(ColorScheme.DARK_GRAY_COLOR);
+		setBackground(Themes.BACKGROUND);
 
 		for (JCheckBox box : new JCheckBox[] {show, sync})
 		{
 			box.setOpaque(false);
 			box.setFocusable(false);
-			box.setForeground(Color.WHITE);
+			box.setForeground(Themes.TITLE);
 		}
 		show.addActionListener(e ->
 		{
@@ -164,8 +164,8 @@ class MetronomePanel extends JPanel
 			JButton b = ticks[i];
 			boolean selected = i + 1 == current;
 			b.setEnabled(!following);
-			b.setForeground(selected ? GOLD : Color.WHITE);
-			b.setBorder(BorderFactory.createLineBorder(selected ? GOLD : ColorScheme.MEDIUM_GRAY_COLOR, selected ? 2 : 1));
+			b.setForeground(selected ? GOLD : Themes.TITLE);
+			b.setBorder(BorderFactory.createLineBorder(selected ? GOLD : Themes.LINE, selected ? 2 : 1));
 		}
 		if (following)
 		{
@@ -188,7 +188,7 @@ class MetronomePanel extends JPanel
 	{
 		JLabel l = new JLabel(text);
 		l.setFont(FontManager.getRunescapeSmallFont());
-		l.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		l.setForeground(Themes.MUTED);
 		return l;
 	}
 }

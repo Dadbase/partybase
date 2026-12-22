@@ -47,6 +47,7 @@ import com.dadbase.partybase.targets.TargetsModule;
 import com.dadbase.partybase.tiles.TileModule;
 import com.dadbase.partybase.ui.PlayerPanel;
 import com.dadbase.partybase.ui.prayer.PrayerSprites;
+import com.dadbase.partybase.ui.theme.Themes;
 import com.dadbase.partybase.vengeance.VengeGuardModule;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Provides;
@@ -248,6 +249,8 @@ public class PartybasePlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
+		Themes.use(config.sidebarTheme());
+
 		// the party first: the modules register their messages with it
 		partyLink.startUp();
 		modules = Arrays.asList(dps, defence, metronome, tiles, pings, targets, potions, vengeGuard, kindling, kephri, overlapCheck);
@@ -364,6 +367,9 @@ public class PartybasePlugin extends Plugin
 				break;
 			case "displayVirtualLevels":
 				panel.updateDisplayVirtualLevels();
+				break;
+			case "sidebarTheme":
+				SwingUtilities.invokeLater(panel::updateTheme);
 				break;
 			case "displayPlayerWorlds":
 				panel.updateDisplayPlayerWorlds();

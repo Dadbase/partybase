@@ -27,6 +27,7 @@ package com.dadbase.partybase.targets;
 import com.dadbase.partybase.targets.render.CameraView;
 import com.dadbase.partybase.targets.render.ModelFrame;
 import com.dadbase.partybase.targets.render.ModelRenderer;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -42,7 +43,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /**
@@ -52,7 +52,7 @@ import net.runelite.client.ui.FontManager;
 @Slf4j
 class ModelView extends JComponent
 {
-	private static final Color BACKGROUND = new Color(0x20, 0x24, 0x2a);
+	private static final Color BACKGROUND = Themes.MODEL;
 
 	private final ModelRenderer renderer = new ModelRenderer();
 	private final ExecutorService drawer = Executors.newSingleThreadExecutor(r ->
@@ -190,7 +190,7 @@ class ModelView extends JComponent
 			BufferedImage img = image;
 			if (img == null)
 			{
-				g2.setColor(ColorScheme.LIGHT_GRAY_COLOR);
+				g2.setColor(Themes.MUTED);
 				g2.setFont(FontManager.getRunescapeSmallFont());
 				int w = g2.getFontMetrics().stringWidth(message);
 				g2.drawString(message, (getWidth() - w) / 2, getHeight() / 2);

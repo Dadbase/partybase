@@ -39,6 +39,7 @@ import com.dadbase.partybase.dps.model.Format;
 import com.dadbase.partybase.dps.model.KillRates;
 import com.dadbase.partybase.dps.model.MonsterStats;
 import com.dadbase.partybase.dps.model.TargetMeters;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
@@ -62,7 +63,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /** The DPS tab: a live bar meter, then the fight details. Swing thread only. */
@@ -184,11 +184,11 @@ class DpsPanel extends JPanel
 		this.meter = new SidebarMeter(overlay);
 		this.clearMarks = button("Clear all", "Remove every marked target", () -> plugin.clearMark(null));
 		setBorder(new EmptyBorder(8, 8, 8, 8));
-		setBackground(ColorScheme.DARK_GRAY_COLOR);
+		setBackground(Themes.BACKGROUND);
 		setLayout(new BorderLayout(0, 8));
 
 		JPanel top = new JPanel(new GridLayout(0, 1, 0, 4));
-		top.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		top.setBackground(Themes.BACKGROUND);
 
 		fightBox.setFocusable(false);
 		fightBox.addActionListener(e ->
@@ -203,7 +203,7 @@ class DpsPanel extends JPanel
 		});
 		top.add(fightBox);
 
-		bossOnlyBox.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		bossOnlyBox.setBackground(Themes.BACKGROUND);
 		bossOnlyBox.setFocusable(false);
 		bossOnlyBox.addActionListener(e ->
 		{
@@ -216,7 +216,7 @@ class DpsPanel extends JPanel
 		top.add(fightButtons());
 
 		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-		content.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		content.setBackground(Themes.BACKGROUND);
 
 		markList.setLayout(new BoxLayout(markList, BoxLayout.Y_AXIS));
 		markList.setOpaque(false);
@@ -241,7 +241,7 @@ class DpsPanel extends JPanel
 	private JComponent fightButtons()
 	{
 		JPanel buttons = new JPanel(new GridLayout(1, 3, 4, 0));
-		buttons.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		buttons.setBackground(Themes.BACKGROUND);
 		buttons.add(button("End fight", "End the running fight now", plugin::endFight));
 		buttons.add(button("New session", "Start a new session total", plugin::resetSession));
 		buttons.add(button("Clear", "Delete all saved fights", this::confirmClearHistory));
@@ -377,7 +377,7 @@ class DpsPanel extends JPanel
 		{
 			TargetMeters.Meter m = tm.meter;
 			boolean open = openMeters.containsKey(m.id) ? openMeters.get(m.id) : m.live;
-			JLabel title = bold((open ? "- " : "+ ") + m.title, tm.icon != null ? tm.icon.getColor() : Color.WHITE);
+			JLabel title = bold((open ? "- " : "+ ") + m.title, tm.icon != null ? tm.icon.getColor() : Themes.TITLE);
 			if (tm.icon != null)
 			{
 				title.setIcon(tm.icon.image(12));
@@ -388,7 +388,7 @@ class DpsPanel extends JPanel
 			JPanel head = new JPanel(new BorderLayout(4, 0));
 			head.setOpaque(false);
 			head.add(title, BorderLayout.CENTER);
-			head.add(small(summary, m.live ? Color.WHITE : ColorScheme.LIGHT_GRAY_COLOR), BorderLayout.EAST);
+			head.add(small(summary, m.live ? Themes.TITLE : Themes.MUTED), BorderLayout.EAST);
 			head.setToolTipText("Click to " + (open ? "close" : "open") + " " + m.title + ": " + Format.amount(m.total)
 				+ " damage");
 			PanelWidgets.clickable(head, () ->
@@ -597,7 +597,7 @@ class DpsPanel extends JPanel
 			return;
 		}
 		JPanel card = section();
-		card.add(toggleRow(bold(title, Color.WHITE), part, count));
+		card.add(toggleRow(bold(title, Themes.TITLE), part, count));
 		for (KillRates.Rate rate : rates)
 		{
 			if (rate.kind == kind && isOpen(part))

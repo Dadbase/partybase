@@ -24,6 +24,7 @@
  */
 package com.dadbase.partybase.tiles;
 
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -48,7 +49,6 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /**
@@ -57,7 +57,7 @@ import net.runelite.client.ui.FontManager;
  */
 class TilesPanel extends JPanel
 {
-	private static final Color GOLD = new Color(255, 196, 0);
+	private static final Color GOLD = Themes.ACCENT;
 	private static final int MAX_RESULTS = 30;
 	/** Width that wrapped notes break at: the sidebar less the tab's and the rows' borders and the scroll bar. */
 	private static final int TEXT_WIDTH = 170;
@@ -66,7 +66,7 @@ class TilesPanel extends JPanel
 	private final JPanel sessionList = new JPanel();
 	private final JPanel chosenList = new JPanel();
 	private final JPanel resultList = new JPanel();
-	private final JLabel status = small("", ColorScheme.LIGHT_GRAY_COLOR);
+	private final JLabel status = small("", Themes.MUTED);
 	private final JTextField search = new JTextField();
 	private final JButton shareAll = button("Share all", "Share every pack in your list with the party");
 	private final JButton clearShared = button("Clear shared packs", "Leader: take every shared pack off the party");
@@ -78,7 +78,7 @@ class TilesPanel extends JPanel
 		this.tiles = tiles;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(new EmptyBorder(8, 8, 8, 8));
-		setBackground(ColorScheme.DARK_GRAY_COLOR);
+		setBackground(Themes.BACKGROUND);
 		for (JPanel list : new JPanel[] {sessionList, chosenList, resultList})
 		{
 			list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
@@ -170,7 +170,7 @@ class TilesPanel extends JPanel
 		List<TileModule.SharedPack> packs = tiles.sharedPacks();
 		if (packs.isEmpty())
 		{
-			addRow(sessionList, small("No tile packs shared yet.", ColorScheme.LIGHT_GRAY_COLOR));
+			addRow(sessionList, small("No tile packs shared yet.", Themes.MUTED));
 		}
 		for (TileModule.SharedPack p : packs)
 		{
@@ -255,7 +255,7 @@ class TilesPanel extends JPanel
 				listChosen();
 				listResults();
 			});
-			addRow(chosenList, row(small(pack.name, Color.WHITE), null, share, drop));
+			addRow(chosenList, row(small(pack.name, Themes.TITLE), null, share, drop));
 		}
 		if (count == 0)
 		{
@@ -287,7 +287,7 @@ class TilesPanel extends JPanel
 		String q = search.getText().trim().toLowerCase(Locale.ROOT);
 		if (q.isEmpty())
 		{
-			addRow(resultList, small("Type to find a pack.", ColorScheme.LIGHT_GRAY_COLOR));
+			addRow(resultList, small("Type to find a pack.", Themes.MUTED));
 		}
 		else
 		{
@@ -318,7 +318,7 @@ class TilesPanel extends JPanel
 					listChosen();
 					listResults();
 				});
-				JLabel name = small(pack.name, Color.WHITE);
+				JLabel name = small(pack.name, Themes.TITLE);
 				name.setToolTipText(pack.builtIn ? "Comes with Tile Packs" : "Your own pack in Tile Packs");
 				addRow(resultList, row(name, pack.enabled ? "turned on in Tile Packs" : null, add));
 			}
@@ -364,8 +364,8 @@ class TilesPanel extends JPanel
 			right.add(b);
 		}
 		JPanel row = new JPanel(new BorderLayout(4, 2));
-		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		row.setBorder(new EmptyBorder(3, 4, 3, 4));
+		row.setBackground(Themes.CARD);
+		row.setBorder(Themes.card(3, 4, 3, 4));
 		if (note == null && buttons.length <= 1)
 		{
 			row.add(main, BorderLayout.CENTER);
@@ -376,7 +376,7 @@ class TilesPanel extends JPanel
 		second.setOpaque(false);
 		if (note != null)
 		{
-			second.add(small(note, ColorScheme.LIGHT_GRAY_COLOR), BorderLayout.CENTER);
+			second.add(small(note, Themes.MUTED), BorderLayout.CENTER);
 		}
 		second.add(right, BorderLayout.EAST);
 		row.add(main, BorderLayout.NORTH);
@@ -397,7 +397,7 @@ class TilesPanel extends JPanel
 		JCheckBox box = new JCheckBox(text, selected);
 		box.setOpaque(false);
 		box.setFocusable(false);
-		box.setForeground(Color.WHITE);
+		box.setForeground(Themes.TITLE);
 		return box;
 	}
 
@@ -420,7 +420,7 @@ class TilesPanel extends JPanel
 	/** Grey text that wraps to the pane's width. */
 	private static JLabel note(String text)
 	{
-		return small(wrap(text), ColorScheme.LIGHT_GRAY_COLOR);
+		return small(wrap(text), Themes.MUTED);
 	}
 
 	private static String wrap(String text)

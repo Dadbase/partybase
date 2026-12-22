@@ -27,6 +27,7 @@ package com.dadbase.partybase.targets;
 import com.dadbase.partybase.defence.DefencePlanner;
 import com.dadbase.partybase.dps.model.Format;
 import com.dadbase.partybase.dps.model.TargetMeters;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -46,13 +47,12 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /** The Targets tab. Swing thread only. */
 class TargetsPanel extends JPanel
 {
-	private static final Color GOLD = new Color(255, 196, 0);
+	private static final Color GOLD = Themes.ACCENT;
 
 	private final TargetsModule module;
 	private final ModelView model = new ModelView();
@@ -71,7 +71,7 @@ class TargetsPanel extends JPanel
 		this.module = module;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(new EmptyBorder(8, 8, 8, 8));
-		setBackground(ColorScheme.DARK_GRAY_COLOR);
+		setBackground(Themes.BACKGROUND);
 		cardList.setLayout(new BoxLayout(cardList, BoxLayout.Y_AXIS));
 		cardList.setOpaque(false);
 
@@ -155,10 +155,10 @@ class TargetsPanel extends JPanel
 	{
 		JPanel card = new JPanel();
 		card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-		card.setBackground(focused ? ColorScheme.DARKER_GRAY_HOVER_COLOR : ColorScheme.DARKER_GRAY_COLOR);
-		card.setBorder(new EmptyBorder(4, 6, 4, 6));
+		card.setBackground(focused ? Themes.HOVER : Themes.CARD);
+		card.setBorder(Themes.card(4, 6, 4, 6));
 
-		JLabel title = bold((expanded ? "- " : "+ ") + c.name, c.color != null ? c.color : Color.WHITE);
+		JLabel title = bold((expanded ? "- " : "+ ") + c.name, c.color != null ? c.color : Themes.TITLE);
 		title.setIcon(c.icon);
 		title.setIconTextGap(4);
 		String tags = (c.marked ? "marked " : "") + (c.leaders ? "leader's target" : "");
@@ -169,13 +169,13 @@ class TargetsPanel extends JPanel
 		right.setOpaque(false);
 		if (c.defenceBase >= 0)
 		{
-			right.add(small("Def " + c.defenceNow + " / " + c.defenceBase, c.defenceNow < c.defenceBase ? GOLD : Color.WHITE));
+			right.add(small("Def " + c.defenceNow + " / " + c.defenceBase, c.defenceNow < c.defenceBase ? GOLD : Themes.TITLE));
 		}
 		right.add(removeButton(c));
 		head.add(right, BorderLayout.EAST);
 		if (!tags.isEmpty())
 		{
-			head.add(small(tags.trim(), ColorScheme.LIGHT_GRAY_COLOR), BorderLayout.SOUTH);
+			head.add(small(tags.trim(), Themes.MUTED), BorderLayout.SOUTH);
 		}
 		head.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		head.setToolTipText("Click to show this target's model and details");
@@ -239,11 +239,11 @@ class TargetsPanel extends JPanel
 		for (TargetMeters.Meter m : c.meters)
 		{
 			card.add(left(row(m.title + (m.dead ? " (dead)" : ""), Format.preciseDuration(m.durationMs) + "  "
-				+ Format.dps(m.totalDps()) + "/s", Color.WHITE)));
+				+ Format.dps(m.totalDps()) + "/s", Themes.TITLE)));
 			for (TargetMeters.Row r : m.rows)
 			{
 				card.add(left(row("  " + (r.estimate ? "~" : "") + r.name, Format.amount(r.damage) + "  "
-					+ Format.dps(r.dps) + "/s  " + Format.percent(r.percent), ColorScheme.LIGHT_GRAY_COLOR)));
+					+ Format.dps(r.dps) + "/s  " + Format.percent(r.percent), Themes.MUTED)));
 			}
 		}
 	}
@@ -259,8 +259,8 @@ class TargetsPanel extends JPanel
 			card.add(left(note("No defence data for this monster.")));
 			return;
 		}
-		card.add(left(row("Now / base", c.defenceNow + " / " + c.defenceBase, Color.WHITE)));
-		card.add(left(row("Lowest it can go", String.valueOf(c.floor), Color.WHITE)));
+		card.add(left(row("Now / base", c.defenceNow + " / " + c.defenceBase, Themes.TITLE)));
+		card.add(left(row("Lowest it can go", String.valueOf(c.floor), Themes.TITLE)));
 		if (c.defenceNow <= c.floor)
 		{
 			card.add(left(note("Fully drained.")));
@@ -275,7 +275,7 @@ class TargetsPanel extends JPanel
 		}
 		for (Map.Entry<DefencePlanner.Weapon, List<String>> e : c.carriers.entrySet())
 		{
-			card.add(left(row("  " + e.getKey().label, String.join(", ", e.getValue()), Color.WHITE)));
+			card.add(left(row("  " + e.getKey().label, String.join(", ", e.getValue()), Themes.TITLE)));
 		}
 		card.add(left(note("Plans assume every spec hits.")));
 	}
@@ -295,7 +295,7 @@ class TargetsPanel extends JPanel
 			String who = s.member.isEmpty() ? "" : s.member + ": ";
 			String what = s.isFinisher() ? s.weapon.label + " for " + s.after + " damage" : s.weapon.label + "  -" + s.drain
 				+ " to " + s.after;
-			card.add(left(small("  " + (rounds ? "R" + s.round + " " : s.round + ". ") + who + what, Color.WHITE)));
+			card.add(left(small("  " + (rounds ? "R" + s.round + " " : s.round + ". ") + who + what, Themes.TITLE)));
 		}
 	}
 
@@ -313,31 +313,31 @@ class TargetsPanel extends JPanel
 		}
 		if (m.form != null)
 		{
-			card.add(left(row("Form", m.form, Color.WHITE)));
+			card.add(left(row("Form", m.form, Themes.TITLE)));
 		}
-		card.add(left(row("Hitpoints", m.hitpoints, Color.WHITE)));
-		card.add(left(row("Att / Str / Def", m.attack + " / " + m.strength + " / " + m.defence, Color.WHITE)));
-		card.add(left(row("Magic / Ranged", m.magic + " / " + m.ranged, Color.WHITE)));
-		card.add(left(row("Attack speed", m.attackSpeed + " ticks", Color.WHITE)));
+		card.add(left(row("Hitpoints", m.hitpoints, Themes.TITLE)));
+		card.add(left(row("Att / Str / Def", m.attack + " / " + m.strength + " / " + m.defence, Themes.TITLE)));
+		card.add(left(row("Magic / Ranged", m.magic + " / " + m.ranged, Themes.TITLE)));
+		card.add(left(row("Attack speed", m.attackSpeed + " ticks", Themes.TITLE)));
 		if (!m.attackStyles.isEmpty())
 		{
-			card.add(left(row("Attack styles", String.join(", ", m.attackStyles), Color.WHITE)));
+			card.add(left(row("Attack styles", String.join(", ", m.attackStyles), Themes.TITLE)));
 		}
 		for (String hit : m.maxHits)
 		{
-			card.add(left(row("Max hit", hit, Color.WHITE)));
+			card.add(left(row("Max hit", hit, Themes.TITLE)));
 		}
 		card.add(left(row("Weakness", m.weakness + ("?".equals(m.weaknessPercent) || "0".equals(m.weaknessPercent) ? ""
-			: " " + m.weaknessPercent + "%"), Color.WHITE)));
+			: " " + m.weaknessPercent + "%"), Themes.TITLE)));
 		card.add(left(small("Defence bonuses", GOLD)));
 		card.add(left(row("  Stab / Slash / Crush", m.stabDefence + " / " + m.slashDefence + " / " + m.crushDefence,
-			Color.WHITE)));
-		card.add(left(row("  Magic", m.magicDefence, Color.WHITE)));
+			Themes.TITLE)));
+		card.add(left(row("  Magic", m.magicDefence, Themes.TITLE)));
 		card.add(left(row("  Light / Std / Heavy", m.lightDefence + " / " + m.standardDefence + " / " + m.heavyDefence,
-			Color.WHITE)));
+			Themes.TITLE)));
 		if (!"?".equals(m.flatArmour) && !"0".equals(m.flatArmour))
 		{
-			card.add(left(row("  Flat armour", m.flatArmour, Color.WHITE)));
+			card.add(left(row("  Flat armour", m.flatArmour, Themes.TITLE)));
 		}
 	}
 
@@ -345,8 +345,8 @@ class TargetsPanel extends JPanel
 	{
 		JPanel row = new JPanel(new BorderLayout(4, 0));
 		row.setOpaque(false);
-		row.add(small(key, color == GOLD ? GOLD : ColorScheme.LIGHT_GRAY_COLOR), BorderLayout.WEST);
-		JLabel v = small(value, color == GOLD ? Color.WHITE : color);
+		row.add(small(key, color == GOLD ? GOLD : Themes.MUTED), BorderLayout.WEST);
+		JLabel v = small(value, color == GOLD ? Themes.TITLE : color);
 		v.setHorizontalAlignment(JLabel.RIGHT);
 		row.add(v, BorderLayout.CENTER);
 		return row;
@@ -369,7 +369,7 @@ class TargetsPanel extends JPanel
 		p.setOpaque(false);
 		p.setBorder(new EmptyBorder(6, 0, 2, 0));
 		p.add(bold((shown ? "- " : "+ ") + name, GOLD), BorderLayout.CENTER);
-		p.add(small(shown ? "hide" : "show", ColorScheme.LIGHT_GRAY_COLOR), BorderLayout.EAST);
+		p.add(small(shown ? "hide" : "show", Themes.MUTED), BorderLayout.EAST);
 		p.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		p.setToolTipText((shown ? "Hide " : "Show ") + name + " on every card");
 		p.addMouseListener(new MouseAdapter()
@@ -406,6 +406,6 @@ class TargetsPanel extends JPanel
 
 	private static JLabel note(String text)
 	{
-		return small("<html>" + text + "</html>", ColorScheme.LIGHT_GRAY_COLOR);
+		return small("<html>" + text + "</html>", Themes.MUTED);
 	}
 }

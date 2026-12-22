@@ -36,6 +36,7 @@ import com.dadbase.partybase.dps.model.Format;
 import com.dadbase.partybase.dps.model.MonsterStats;
 import com.dadbase.partybase.dps.model.PlayerKind;
 import com.dadbase.partybase.dps.model.TargetDamage;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.Color;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -45,7 +46,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import net.runelite.client.ui.ColorScheme;
 
 /** The cards of the panel's fight details: the summary, one per player and one per target. Swing thread only. */
 final class FightCards
@@ -136,7 +136,7 @@ final class FightCards
 	{
 		JPanel card = section();
 		Color nameColor = row.kind == PlayerKind.LOCAL ? GOLD
-			: row.kind == PlayerKind.PARTY ? Color.WHITE : ColorScheme.LIGHT_GRAY_COLOR;
+			: row.kind == PlayerKind.PARTY ? Themes.TITLE : Themes.MUTED;
 		String name = (row.isEstimate() ? "~" : "") + row.name
 			+ (row.kind == PlayerKind.LOCAL ? " (you)" : row.isEstimate() ? " (guess)" : "");
 		card.add(bold(name, nameColor));
@@ -220,7 +220,7 @@ final class FightCards
 		Runnable reset)
 	{
 		MonsterStats.Monster m = e.stats;
-		card.add(actionRow(small("  Personal bests and stats", ColorScheme.LIGHT_GRAY_COLOR), "reset",
+		card.add(actionRow(small("  Personal bests and stats", Themes.MUTED), "reset",
 			"Delete the personal bests and stats of " + e.name, reset));
 		addBest(card, "Solo", e.solo);
 		addBest(card, "Party", e.party);
@@ -279,7 +279,7 @@ final class FightCards
 	{
 		JPanel card = section();
 		String tags = (target.boss ? " [boss]" : "") + (target.died ? " [dead]" : "");
-		card.add(bold(target.name + tags, Color.WHITE));
+		card.add(bold(target.name + tags, Themes.TITLE));
 		card.add(line("Total", Format.amount(target.total)));
 		for (Map.Entry<String, Long> byPlayer : target.byPlayer.entrySet())
 		{

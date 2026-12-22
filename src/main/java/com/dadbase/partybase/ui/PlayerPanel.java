@@ -34,6 +34,7 @@ import com.dadbase.partybase.ui.equipment.PlayerEquipmentPanel;
 import com.dadbase.partybase.ui.prayer.PlayerPrayerPanel;
 import com.dadbase.partybase.ui.prayer.PrayerSlot;
 import com.dadbase.partybase.ui.skills.PlayerSkillsPanel;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -59,7 +60,6 @@ import net.runelite.api.gameval.SpriteID;
 import net.runelite.client.game.AlternateSprites;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.SpriteManager;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.DynamicGridLayout;
 import net.runelite.client.ui.components.materialtabs.MaterialTab;
 import net.runelite.client.ui.components.materialtabs.MaterialTabGroup;
@@ -70,8 +70,8 @@ import net.runelite.client.util.ImageUtil;
 public class PlayerPanel extends JPanel
 {
 	private static final Dimension IMAGE_SIZE = new Dimension(24, 24);
-	private static final Color BACKGROUND_COLOR = ColorScheme.DARK_GRAY_COLOR;
-	private static final Color BACKGROUND_HOVER_COLOR = ColorScheme.DARKER_GRAY_COLOR;
+	private static final Color BACKGROUND_COLOR = Themes.BACKGROUND;
+	private static final Color BACKGROUND_HOVER_COLOR = Themes.CARD;
 
 	private static final int VENOM_THRESHOLD = 1000000;
 	private static final BufferedImage HEART_DISEASE;
@@ -346,13 +346,13 @@ public class PlayerPanel extends JPanel
 		if (showInfo)
 		{
 			this.setBorder(new CompoundBorder(
-				new MatteBorder(2, 2, 2, 2, new Color(87, 80, 64)),
+				new MatteBorder(2, 2, 2, 2, Themes.FRAME),
 				new EmptyBorder(0, 0, 5, 0)
 				));
 		}
 		else
 		{
-			this.setBorder(new MatteBorder(2, 2, 2, 2, new Color(87, 80, 64)));
+			this.setBorder(new MatteBorder(2, 2, 2, 2, Themes.FRAME));
 		}
 
 		final JPanel view = new JPanel();

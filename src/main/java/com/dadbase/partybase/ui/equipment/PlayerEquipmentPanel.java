@@ -26,8 +26,8 @@ package com.dadbase.partybase.ui.equipment;
 
 import com.dadbase.partybase.data.GameItem;
 import com.dadbase.partybase.data.Quiver;
+import com.dadbase.partybase.ui.theme.Themes;
 import com.google.common.collect.ImmutableMap;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -97,7 +97,7 @@ public class PlayerEquipmentPanel extends JPanel
 		this.setMinimumSize(PANEL_SIZE);
 		this.setPreferredSize(PANEL_SIZE);
 		this.setLayout(new GridBagLayout());
-		this.setBackground(new Color(62, 53, 41));
+		this.setBackground(Themes.SLOTS);
 
 		spriteManager.getSpriteAsync(SpriteID.EQUIPMENT_SLOT_TILE, 0, img -> SwingUtilities.invokeLater(() -> createPanel(items, img)));
 	}

@@ -27,6 +27,7 @@ package com.dadbase.partybase;
 import com.dadbase.partybase.defence.DefenceModule;
 import com.dadbase.partybase.defence.DefenceTracker;
 import com.dadbase.partybase.dps.DpsModule;
+import com.dadbase.partybase.ui.theme.Themes;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
@@ -35,7 +36,6 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /**
@@ -44,15 +44,15 @@ import net.runelite.client.ui.FontManager;
  */
 class OverviewPanel extends JPanel
 {
-	private static final Color GOLD = new Color(255, 196, 0);
+	private static final Color GOLD = Themes.ACCENT;
 	private static final int REFRESH_MS = 600;
 
 	private final DpsModule dps;
 	private final DefenceModule defence;
-	private final JLabel monster = label("", Color.WHITE, true);
-	private final JLabel defenceLine = label("", Color.WHITE, false);
-	private final JLabel floorLine = label("", ColorScheme.LIGHT_GRAY_COLOR, false);
-	private final JLabel magicLine = label("", ColorScheme.LIGHT_GRAY_COLOR, false);
+	private final JLabel monster = label("", Themes.TITLE, true);
+	private final JLabel defenceLine = label("", Themes.TITLE, false);
+	private final JLabel floorLine = label("", Themes.MUTED, false);
+	private final JLabel magicLine = label("", Themes.MUTED, false);
 	private final Timer timer = new Timer(REFRESH_MS, e -> refreshDefence());
 	private String lastShown;
 
@@ -62,7 +62,7 @@ class OverviewPanel extends JPanel
 		this.dps = dps;
 		this.defence = defence;
 		setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-		setBackground(ColorScheme.DARK_GRAY_COLOR);
+		setBackground(Themes.BACKGROUND);
 
 		JPanel meter = new JPanel(new BorderLayout(0, 4));
 		meter.setOpaque(false);
@@ -74,8 +74,8 @@ class OverviewPanel extends JPanel
 		}
 
 		JPanel def = new JPanel(new GridLayout(0, 1, 0, 2));
-		def.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		def.setBorder(BorderFactory.createEmptyBorder(5, 6, 5, 6));
+		def.setBackground(Themes.CARD);
+		def.setBorder(Themes.card(5, 6, 5, 6));
 		def.add(monster);
 		def.add(defenceLine);
 		def.add(floorLine);
@@ -120,9 +120,9 @@ class OverviewPanel extends JPanel
 		}
 		lastShown = shown;
 		monster.setText(name);
-		monster.setForeground(s == null ? ColorScheme.LIGHT_GRAY_COLOR : Color.WHITE);
+		monster.setForeground(s == null ? Themes.MUTED : Themes.TITLE);
 		defenceLine.setText(def);
-		defenceLine.setForeground(s != null && s.getCurrent() < s.getBase() ? GOLD : Color.WHITE);
+		defenceLine.setForeground(s != null && s.getCurrent() < s.getBase() ? GOLD : Themes.TITLE);
 		defenceLine.setVisible(s != null);
 		floorLine.setText(floor);
 		floorLine.setVisible(s != null);

@@ -28,11 +28,12 @@ package com.dadbase.partybase;
 import com.dadbase.partybase.data.PartyPlayer;
 import com.dadbase.partybase.ui.ControlsPanel;
 import com.dadbase.partybase.ui.PlayerPanel;
+import com.dadbase.partybase.ui.theme.TabButton;
+import com.dadbase.partybase.ui.theme.Themes;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
@@ -45,9 +46,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -58,7 +57,6 @@ import javax.swing.Scrollable;
 import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 import lombok.Getter;
-import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.DynamicGridLayout;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
@@ -71,17 +69,16 @@ class PartybasePanel extends PluginPanel
 	private static final String TAB_TILES = "Tiles";
 	private static final String TAB_METRONOME = "Metronome";
 	private static final String TAB_TARGETS = "Targets";
-	private static final Color GOLD = new Color(255, 196, 0);
 
 	private final PartybasePlugin plugin;
 	private final CardLayout cardLayout = new CardLayout();
 	private final JPanel cards = new JPanel(cardLayout);
-	private final JButton overviewTab = tabButton(TAB_OVERVIEW);
-	private final JButton partyTab = tabButton(TAB_PARTY);
-	private final JButton dpsTab = tabButton(TAB_DPS);
-	private final JButton tilesTab = tabButton(TAB_TILES);
-	private final JButton metronomeTab = tabButton(TAB_METRONOME);
-	private final JButton targetsTab = tabButton(TAB_TARGETS);
+	private final TabButton overviewTab = new TabButton(TAB_OVERVIEW);
+	private final TabButton partyTab = new TabButton(TAB_PARTY);
+	private final TabButton dpsTab = new TabButton(TAB_DPS);
+	private final TabButton tilesTab = new TabButton(TAB_TILES);
+	private final TabButton metronomeTab = new TabButton(TAB_METRONOME);
+	private final TabButton targetsTab = new TabButton(TAB_TARGETS);
 	private final JLabel partyTimer = new JLabel();
 	private final JLabel leaderLabel = new JLabel();
 	private final Timer clock = new Timer(1000, e -> updateHeader());
@@ -114,7 +111,7 @@ class PartybasePanel extends PluginPanel
 		passphrasePanel.setLayout(new DynamicGridLayout(0, 1, 0, 5));
 
 		final JLabel passphraseTopLabel = new JLabel("Party Passphrase");
-		passphraseTopLabel.setForeground(Color.WHITE);
+		passphraseTopLabel.setForeground(Themes.TITLE);
 		passphraseTopLabel.setHorizontalTextPosition(JLabel.CENTER);
 		passphraseTopLabel.setHorizontalAlignment(JLabel.CENTER);
 
@@ -190,16 +187,24 @@ class PartybasePanel extends PluginPanel
 		this.add(cards, BorderLayout.CENTER);
 		showTab(TAB_OVERVIEW);
 		updateHeader();
+		Themes.install(this);
+	}
+
+	/** The theme setting changed. */
+	void updateTheme()
+	{
+		Themes.use(plugin.getConfig().sidebarTheme());
+		Themes.refresh(this);
 	}
 
 	/** How long the party has been active, the leader, and the tab buttons. */
 	private JPanel header()
 	{
-		partyTimer.setForeground(Color.WHITE);
+		partyTimer.setForeground(Themes.TITLE);
 		partyTimer.setFont(FontManager.getRunescapeBoldFont());
 		partyTimer.setHorizontalAlignment(JLabel.CENTER);
 		partyTimer.setToolTipText("Time since the longest-standing member of this party joined it");
-		leaderLabel.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		leaderLabel.setForeground(Themes.MUTED);
 		leaderLabel.setFont(FontManager.getRunescapeSmallFont());
 		leaderLabel.setHorizontalAlignment(JLabel.CENTER);
 		leaderLabel.setToolTipText("The leader marks targets (shift right-click a monster). "
@@ -233,25 +238,16 @@ class PartybasePanel extends PluginPanel
 		return header;
 	}
 
-	private static JButton tabButton(String text)
-	{
-		final JButton b = new JButton(text);
-		b.setFocusable(false);
-		b.setContentAreaFilled(false);
-		b.setFont(FontManager.getRunescapeBoldFont());
-		return b;
-	}
-
 	private void showTab(String tab)
 	{
 		shownTab = tab;
 		cardLayout.show(cards, tab);
-		styleTab(overviewTab, TAB_OVERVIEW.equals(tab));
-		styleTab(partyTab, TAB_PARTY.equals(tab));
-		styleTab(dpsTab, TAB_DPS.equals(tab));
-		styleTab(tilesTab, TAB_TILES.equals(tab));
-		styleTab(metronomeTab, TAB_METRONOME.equals(tab));
-		styleTab(targetsTab, TAB_TARGETS.equals(tab));
+		overviewTab.setShown(TAB_OVERVIEW.equals(tab));
+		partyTab.setShown(TAB_PARTY.equals(tab));
+		dpsTab.setShown(TAB_DPS.equals(tab));
+		tilesTab.setShown(TAB_TILES.equals(tab));
+		metronomeTab.setShown(TAB_METRONOME.equals(tab));
+		targetsTab.setShown(TAB_TARGETS.equals(tab));
 		if (TAB_TILES.equals(tab))
 		{
 			plugin.getTiles().onTabShown();
@@ -260,14 +256,6 @@ class PartybasePanel extends PluginPanel
 		overview.setShown(active && TAB_OVERVIEW.equals(tab));
 		plugin.getMetronome().setPanelVisible(active && TAB_METRONOME.equals(tab));
 		plugin.getTargets().setPanelVisible(active && TAB_TARGETS.equals(tab));
-	}
-
-	private static void styleTab(JButton b, boolean selected)
-	{
-		b.setForeground(selected ? GOLD : ColorScheme.LIGHT_GRAY_COLOR);
-		b.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createMatteBorder(0, 0, 2, 0, selected ? GOLD : ColorScheme.MEDIUM_GRAY_COLOR),
-			BorderFactory.createEmptyBorder(4, 0, 4, 0)));
 	}
 
 	@Override

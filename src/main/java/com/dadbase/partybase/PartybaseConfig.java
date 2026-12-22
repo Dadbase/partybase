@@ -34,6 +34,7 @@ import com.dadbase.partybase.metronome.FontTypes;
 import com.dadbase.partybase.pings.PingMouseButton;
 import com.dadbase.partybase.pings.QuickPing;
 import com.dadbase.partybase.potions.PotionStyle;
+import com.dadbase.partybase.ui.theme.Theme;
 import java.awt.Color;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -73,6 +74,17 @@ public interface PartybaseConfig extends Config
 		{
 			return label;
 		}
+	}
+
+	@ConfigItem(
+		keyName = "sidebarTheme",
+		name = "Sidebar theme",
+		description = "The colours of the Partybase sidebar, and the shape of its tabs, cards and buttons",
+		position = -1
+	)
+	default Theme sidebarTheme()
+	{
+		return Theme.RUNELITE;
 	}
 
 	String SERVER_URL_KEY = "serverUrl";

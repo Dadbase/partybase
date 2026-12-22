@@ -107,7 +107,7 @@ class DpsOverlay extends Overlay
 			return null;
 		}
 		boolean compact = config.compactOverlay();
-		return draw(g, compact ? COMPACT_WIDTH : config.overlayWidth(), compact, config.hideWhenEmpty());
+		return draw(g, compact ? COMPACT_WIDTH : config.overlayWidth(), compact, config.hideWhenEmpty(), HEADER_BG);
 	}
 
 	/**
@@ -146,7 +146,8 @@ class DpsOverlay extends Overlay
 		return c.rows;
 	}
 
-	Dimension draw(Graphics2D g, int width, boolean compact, boolean hideWhenEmpty)
+	/** Draws the meters; {@code headerBg} is behind the overall meter's title. */
+	Dimension draw(Graphics2D g, int width, boolean compact, boolean hideWhenEmpty, Color headerBg)
 	{
 		MeterMode mode = config.overlayMode();
 		FightReport report = plugin.overlayReport();
@@ -167,7 +168,7 @@ class DpsOverlay extends Overlay
 		int y = 0;
 		if (overall && (!rows.isEmpty() || !hideWhenEmpty))
 		{
-			y = drawMainMeter(g, fm, width, compact, mode, report, rows);
+			y = drawMainMeter(g, fm, width, compact, mode, report, rows, headerBg);
 		}
 		if (boss != null && !bossRows.isEmpty())
 		{
@@ -198,7 +199,7 @@ class DpsOverlay extends Overlay
 	}
 
 	private int drawMainMeter(Graphics2D g, FontMetrics fm, int width, boolean compact, MeterMode mode,
-		FightReport report, List<FightReport.PlayerRow> rows)
+		FightReport report, List<FightReport.PlayerRow> rows, Color headerBg)
 	{
 		boolean paused = plugin.isFightPaused();
 		String time = report == null ? "" : (paused ? "paused " : "") + Format.preciseDuration(report.getDurationMs());
@@ -206,7 +207,7 @@ class DpsOverlay extends Overlay
 		if (compact)
 		{
 			// the label sits above the numbers it names: "Time: 0:48      Damage"
-			return drawMeter(g, fm, 0, width, true, "Time: " + time, mode.getLabel(), CATEGORY_COLOR, HEADER_BG, report,
+			return drawMeter(g, fm, 0, width, true, "Time: " + time, mode.getLabel(), CATEGORY_COLOR, headerBg, report,
 				rows, mode);
 		}
 		boolean session = config.overlayScope() == PartybaseConfig.Scope.SESSION;
@@ -215,7 +216,7 @@ class DpsOverlay extends Overlay
 		{
 			title += "  OH " + Format.percent(report.groupOverhealPercent());
 		}
-		return drawMeter(g, fm, 0, width, false, title, time, timeColor, HEADER_BG, report, rows, mode);
+		return drawMeter(g, fm, 0, width, false, title, time, timeColor, headerBg, report, rows, mode);
 	}
 
 	/** Draws a header and its bars; returns the y below them. */
