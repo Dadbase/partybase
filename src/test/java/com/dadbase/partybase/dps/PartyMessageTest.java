@@ -27,7 +27,10 @@ package com.dadbase.partybase.dps;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.dadbase.partybase.dps.model.Death;
 import com.google.gson.Gson;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.Test;
 
 public class PartyMessageTest
@@ -60,6 +63,26 @@ public class PartyMessageTest
 		assertEquals(20, back.food);
 		assertEquals(2272, back.hits.get(0).x);
 		assertEquals(4065, back.hits.get(0).y);
+	}
+
+	@Test
+	public void aDeathIsSentWithItsHitsAndOddOnesAreDropped()
+	{
+		PartybaseDpsUpdate u = new PartybaseDpsUpdate();
+		u.died = new ArrayList<>();
+		assertFalse("a death with no known hits is still sent", u.isEmpty());
+		for (int i = 0; i < 8; i++)
+		{
+			PartybaseDpsUpdate.DeathHit hit = new PartybaseDpsUpdate.DeathHit();
+			hit.amount = 10 * i;
+			hit.source = "<col=ff0000>Vorkath</col>";
+			u.died.add(hit);
+		}
+		Gson gson = new Gson();
+		List<Death.Hit> hits = PartyUpdates.deathHits(gson.fromJson(gson.toJson(u), PartybaseDpsUpdate.class).died);
+		assertEquals(Death.MAX_HITS, hits.size());
+		assertEquals(10, hits.get(0).amount);
+		assertEquals("Vorkath", hits.get(0).source);
 	}
 
 	@Test

@@ -80,6 +80,21 @@ public class PartybaseDpsUpdate extends PartyMemberMessage
 		}
 	}
 
+	/** A hit you took before you died. */
+	public static class DeathHit
+	{
+		@SerializedName("a")
+		public int amount;
+		/** The monster or effect; null when it is not known. */
+		@SerializedName("s")
+		public String source;
+		@SerializedName("g")
+		public boolean guess;
+		/** Milliseconds before the death. */
+		@SerializedName("b")
+		public long beforeMs;
+	}
+
 	@SerializedName("v")
 	public int version = 3;
 	@SerializedName("w")
@@ -99,10 +114,13 @@ public class PartybaseDpsUpdate extends PartyMemberMessage
 	public int foodOverheal;
 	@SerializedName("ol")
 	public int lifestealOverheal;
+	/** You died this tick: your last hits, newest first. Null when you did not; older versions ignore it. */
+	@SerializedName("d")
+	public List<DeathHit> died;
 
 	boolean isEmpty()
 	{
 		return hits.isEmpty() && taken == 0 && food == 0 && lifesteal == 0 && regen == 0 && healOther == 0
-			&& foodOverheal == 0 && lifestealOverheal == 0;
+			&& foodOverheal == 0 && lifestealOverheal == 0 && died == null;
 	}
 }

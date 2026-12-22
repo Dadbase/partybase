@@ -25,6 +25,7 @@
 package com.dadbase.partybase.dps;
 
 import com.dadbase.partybase.PartybaseConfig;
+import com.dadbase.partybase.dps.model.Death;
 import com.dadbase.partybase.dps.model.Fight;
 import com.dadbase.partybase.dps.model.FightTracker;
 import com.dadbase.partybase.dps.model.HealType;
@@ -33,6 +34,8 @@ import com.dadbase.partybase.dps.model.PlayerKind;
 import com.dadbase.partybase.dps.model.TargetMatcher;
 import com.dadbase.partybase.party.PartyLink;
 import com.dadbase.partybase.party.PartybaseMember;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.runelite.api.Client;
@@ -131,6 +134,37 @@ class PartyUpdates
 		}
 	}
 
+	/** You died; the party gets your last hits. */
+	void addDeath(List<Death.Hit> hits)
+	{
+		outgoing.died = new ArrayList<>();
+		for (Death.Hit hit : hits)
+		{
+			PartybaseDpsUpdate.DeathHit sent = new PartybaseDpsUpdate.DeathHit();
+			sent.amount = hit.amount;
+			sent.source = hit.source;
+			sent.guess = hit.guess;
+			sent.beforeMs = hit.beforeMs;
+			outgoing.died.add(sent);
+		}
+	}
+
+	/** What a member's client says hit them, with anything odd left out. */
+	static List<Death.Hit> deathHits(List<PartybaseDpsUpdate.DeathHit> received)
+	{
+		List<Death.Hit> out = new ArrayList<>();
+		for (PartybaseDpsUpdate.DeathHit hit : received)
+		{
+			if (hit != null && hit.amount > 0 && out.size() < Death.MAX_HITS)
+			{
+				String source = Names.clean(hit.source);
+				boolean usable = source != null && source.length() <= MAX_SOURCE_LENGTH;
+				out.add(new Death.Hit(hit.amount, usable ? source : null, hit.guess, Math.max(0, hit.beforeMs)));
+			}
+		}
+		return out;
+	}
+
 	/** Forgets what was collected but not sent yet. */
 	void clear()
 	{
@@ -196,6 +230,10 @@ class PartyUpdates
 		if (!counted && (current == null || !current.players.containsKey(name)))
 		{
 			return;
+		}
+		if (update.died != null)
+		{
+			tracker.playerDied(now, name, PlayerKind.PARTY, deathHits(update.died));
 		}
 		tracker.damageTaken(now, name, PlayerKind.PARTY, update.taken);
 		tracker.heal(now, name, PlayerKind.PARTY, HealType.FOOD, update.food, update.foodOverheal);

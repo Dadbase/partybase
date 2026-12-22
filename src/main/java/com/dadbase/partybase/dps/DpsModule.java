@@ -71,6 +71,7 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
+import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.AnimationChanged;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
@@ -162,6 +163,7 @@ public class DpsModule implements PartybaseModule, FightTracker.Listener
 	private FightStorage storage;
 	private PartyUpdates partyUpdates;
 	private CombatEvents combat;
+	private DeathWatch deaths;
 	private RaidFights raids;
 	private MeterViews views;
 
@@ -218,6 +220,7 @@ public class DpsModule implements PartybaseModule, FightTracker.Listener
 		partyUpdates = new PartyUpdates(client, partyLink, party, config, tracker, bosses, matcher);
 		combat = new CombatEvents(client, partyLink, config, tracker, bosses, matcher, healing, barrows, party,
 			partyUpdates, marked);
+		deaths = new DeathWatch(client, config, tracker, party, partyUpdates);
 		raids = new RaidFights(client, chat, tracker);
 		views = new MeterViews(config, tracker, storage, new BossHealth(client), barrows, party);
 	}
@@ -299,18 +302,27 @@ public class DpsModule implements PartybaseModule, FightTracker.Listener
 	public void onHitsplatApplied(HitsplatApplied e)
 	{
 		combat.hitsplatApplied(e.getActor(), e.getHitsplat());
+		deaths.hitsplatApplied(e.getActor(), e.getHitsplat());
 	}
 
 	@Subscribe
 	public void onProjectileMoved(ProjectileMoved e)
 	{
 		combat.projectileMoved(e.getProjectile());
+		deaths.projectileMoved(e.getProjectile());
+	}
+
+	@Subscribe
+	public void onActorDeath(ActorDeath e)
+	{
+		deaths.actorDied(e.getActor());
 	}
 
 	@Subscribe
 	public void onAnimationChanged(AnimationChanged e)
 	{
 		combat.animationChanged(e.getActor());
+		deaths.animationChanged(e.getActor());
 	}
 
 	@Subscribe
@@ -428,6 +440,7 @@ public class DpsModule implements PartybaseModule, FightTracker.Listener
 			heals.forEach(heal -> addOwnHeal(now, heal));
 		}
 
+		deaths.tick(now, tick);
 		tracker.tick(now);
 		barrows.tick(now, tick);
 		partyUpdates.send();
@@ -478,6 +491,7 @@ public class DpsModule implements PartybaseModule, FightTracker.Listener
 			String reason = state == GameState.HOPPING ? "World hop" : "Logged out";
 			healing.reset();
 			combat.reset();
+			deaths.reset();
 			matcher.clear();
 			raids.reset();
 			barrows.loggedOut(now);

@@ -74,6 +74,9 @@ public class Fight
 	/** Damage per NPC and NPC id (its phase), see PhaseStats. Empty for fights saved before phases existed. */
 	public Map<String, PhaseStats> phases = new LinkedHashMap<>();
 
+	/** Everyone's deaths, oldest first. */
+	public List<Death> deaths = new ArrayList<>();
+
 	public Fight()
 	{
 	}
@@ -318,6 +321,65 @@ public class Fight
 		return title(false);
 	}
 
+	/** Game clients can report one death twice (seen, then sent by the player), this far apart at most. */
+	private static final long SAME_DEATH_MS = 5000;
+	/** Hits of a dead player can still land for this long, so later ones mean they are back. */
+	private static final long LATE_HITS_MS = 6000;
+
+	void died(long now, String player, List<Death.Hit> hits)
+	{
+		if (deaths == null)
+		{
+			deaths = new ArrayList<>();
+		}
+		Death last = lastDeath(player);
+		if (last != null && now - last.atMs <= SAME_DEATH_MS)
+		{
+			if (last.hits.isEmpty())
+			{
+				last.hits = new Death(player, now, hits).hits;
+			}
+			return;
+		}
+		Death death = new Death(player, now, hits);
+		deaths.add(death);
+		death.wipe = players.size() > 1 && players.keySet().stream().allMatch(this::isDead);
+	}
+
+	/** A player hits something: if they had died, they are back. */
+	void alive(long now, String player)
+	{
+		Death last = lastDeath(player);
+		if (last != null && last.backMs == 0 && now - last.atMs > LATE_HITS_MS)
+		{
+			last.backMs = now;
+		}
+	}
+
+	private boolean isDead(String player)
+	{
+		Death last = lastDeath(player);
+		return last != null && last.backMs == 0;
+	}
+
+	private Death lastDeath(String player)
+	{
+		for (int i = deaths == null ? -1 : deaths.size() - 1; i >= 0; i--)
+		{
+			if (deaths.get(i).player.equals(player))
+			{
+				return deaths.get(i);
+			}
+		}
+		return null;
+	}
+
+	/** The fight's clock at this moment. */
+	public long clockAt(long atMs)
+	{
+		return activeBetween(startMs, atMs);
+	}
+
 	/** The raid, or the boss or target that took the most damage. */
 	/** "Great Olm (Left claw)" is part of "Great Olm": one boss, one record. */
 	static String bossName(String npcName)
@@ -407,6 +469,10 @@ public class Fight
 			players.computeIfAbsent(p.name, n -> new PlayerStats(n, p.kind))
 			.merge(p, k -> keyMap.getOrDefault(k, k));
 		}
+		if (o.deaths != null)
+		{
+			o.deaths.forEach(d -> deaths.add(d.copy()));
+		}
 	}
 
 	/** A hit on an NPC in its current form. */
@@ -485,6 +551,10 @@ public class Fight
 		for (TargetStats t : targets.values())
 		{
 			c.targets.put(t.key, t.copy());
+		}
+		if (deaths != null)
+		{
+			deaths.forEach(d -> c.deaths.add(d.copy()));
 		}
 		if (phases != null)
 		{

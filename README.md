@@ -89,6 +89,7 @@ The party controls are at the top of this tab: start or leave a party, join one 
 - **Target DPS:** the last 20 damage meters, one per monster the party hit, split by phase. A monster that changes form gets a meter per form, numbered in the order you fought them: "Verzik Vitur P1", "P2", "P3". Each line shows the phase's time (or "dead") and the party's DPS on it; click it to open each player's damage, DPS and share. Meters of the running fight start open. Marked monsters show their icon. The list carries on across fights, newest first, and is kept with the saved fights, so it survives a restart.
 - **Fight controls:** a fight picker (live fight, session total or a saved fight), Boss only, End fight, New session and Clear.
 - **Fight details:** kills per hour, boss times in raids, per-player details (accuracy, biggest hit, healing by source, overhealing, damage taken, breakdown per weapon, spec and spell) and damage per target.
+- **Deaths:** who died in the fight, when, and what hit them last (see [Deaths and wipes](#deaths-and-wipes)).
 - **Monster stats:** every monster, raid and Barrows run you killed, with personal bests and stats over all kills.
 
 ## DPS meter
@@ -101,6 +102,17 @@ The party controls are at the top of this tab: start or leave a party, join one 
 - **Personal bests:** fastest time and best DPS per boss, raid and Barrows run, kept separately for solo and party kills.
 - **No chat reports:** Partybase never writes DPS results to party chat; everyone already sees the meter.
 - **Party sync:** members only count while you are in the same instance or fighting the same boss (setting: Others only when together).
+
+### Deaths and wipes
+
+The DPS tab lists the deaths of the fight you're looking at, under its numbers. They are saved with the fight.
+
+- **Each death:** the player, the time on the fight's clock, and the last hit they took with what dealt it. Click a death to see the hits before it, up to five in all.
+- **What hit them:** the game shows damage but not who dealt it, so each client works it out for its own player from the attacks aimed at them. A `~` means it is a guess, for example when two monsters attacked at once or when the damage came from the floor. Poison, venom, burn and bleed are always known.
+- **Wipes:** a death after which everyone in the fight is dead is marked as a wipe. A player counts as back once they hit something again. A solo death is not a wipe.
+- **Raids:** a death shows in the raid's fight and in the fight of the boss it happened at. The session total shows deaths per player and the number of wipes.
+- **Players without Partybase** are listed when you see them die, without their last hit. This needs **Show other players**.
+- **Not counted:** a death more than five seconds after the fight ended, or outside a fight.
 
 ### Tiles
 
@@ -274,7 +286,7 @@ All party data goes through a party server: RuneLite's, or your own relay server
 | --- | --- |
 | RuneLite's party data (`PartyData`) | Name, HP, prayer, energy, spec, Vengeance, skills, inventory, equipment, prayers, rune pouch, quiver. Sent by RuneLite on its party, and by Partybase on a relay server |
 | `PartybaseBatchedChange` | Stamina, poison, disease, world, spellbook, available and unlocked prayers |
-| `PartybaseDpsUpdate` | Your hits, healing and damage taken, once per game tick while fighting |
+| `PartybaseDpsUpdate` | Your hits, healing and damage taken, once per game tick while fighting, and your last five hits taken when you die |
 | `PartybaseDpsPartyMessage` | Join times, leader changes and marks |
 | `PartybaseDefence*` | Defence specs, encounter state, Red Keris timer |
 | `PartybaseTilePack` | A shared tile pack, in parts |

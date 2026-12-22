@@ -31,6 +31,7 @@ import static com.dadbase.partybase.dps.PanelWidgets.line;
 import static com.dadbase.partybase.dps.PanelWidgets.section;
 import static com.dadbase.partybase.dps.PanelWidgets.small;
 import com.dadbase.partybase.dps.model.BossRecords;
+import com.dadbase.partybase.dps.model.Death;
 import com.dadbase.partybase.dps.model.FightReport;
 import com.dadbase.partybase.dps.model.Format;
 import com.dadbase.partybase.dps.model.MonsterStats;
@@ -41,6 +42,7 @@ import java.awt.Color;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -50,6 +52,9 @@ import javax.swing.JPanel;
 /** The cards of the panel's fight details: the summary, one per player and one per target. Swing thread only. */
 final class FightCards
 {
+	/** Readable on every theme's cards. */
+	private static final Color WIPE = new Color(255, 120, 110);
+
 	private FightCards()
 	{
 	}
@@ -112,9 +117,73 @@ final class FightCards
 			String value = killLine[1];
 			card.add(line(label, value, value.contains("NEW") ? GOLD : null));
 		}
+		if (!r.getDeaths().isEmpty())
+		{
+			int wipes = r.getWipes();
+			card.add(line("Deaths", r.getDeaths().size()
+				+ (wipes == 0 ? "" : wipes == 1 ? " (1 wipe)" : " (" + wipes + " wipes)")));
+		}
 		if (d.endReason != null && d.fights == 0)
 		{
 			card.add(line("Ended", d.endReason));
+		}
+		return card;
+	}
+
+	/**
+	 * Who died, when on the fight's clock, and what hit them last. A click shows the hits before that one.
+	 * @param open deaths that show all their hits, by their place in the list
+	 */
+	static JPanel deaths(FightReport report, Set<Integer> open, Consumer<Integer> toggle)
+	{
+		JPanel card = section();
+		List<FightReport.DeathRow> deaths = report.getDeaths();
+		for (int i = 0; i < deaths.size(); i++)
+		{
+			int index = i;
+			FightReport.DeathRow d = deaths.get(i);
+			boolean more = d.hits.size() > 1;
+			boolean isOpen = more && open.contains(i);
+			String mark = !more ? "" : isOpen ? "- " : "+ ";
+			JComponent head = line(mark + d.player + (d.kind == PlayerKind.LOCAL ? " (you)" : ""),
+				Format.duration(d.clockMs), d.kind == PlayerKind.LOCAL ? GOLD : Themes.TITLE);
+			JComponent last = line("  Last hit", d.hits.isEmpty() ? "not known" : hit(d.hits.get(0)));
+			if (more)
+			{
+				PanelWidgets.clickable(head, () -> toggle.accept(index));
+				PanelWidgets.clickable(last, () -> toggle.accept(index));
+			}
+			card.add(head);
+			card.add(last);
+			for (int h = 1; isOpen && h < d.hits.size(); h++)
+			{
+				Death.Hit hit = d.hits.get(h);
+				card.add(line(String.format(Locale.US, "    %.1fs before", hit.beforeMs / 1000.0), hit(hit)));
+			}
+			if (d.wipe)
+			{
+				card.add(line("Wipe: everyone died", Format.duration(d.clockMs), WIPE));
+			}
+		}
+		return card;
+	}
+
+	/** "52 Verzik Vitur"; a source that is a guess gets a ~, as guessed players do. */
+	private static String hit(Death.Hit hit)
+	{
+		return hit.amount + "  " + (hit.source == null ? "unknown" : (hit.guess ? "~" : "") + hit.source);
+	}
+
+	/** Deaths per player over several fights, most first. */
+	static JPanel deathCounts(FightReport report)
+	{
+		JPanel card = section();
+		report.getRows().stream().filter(r -> r.deaths > 0)
+		.sorted((a, b) -> Integer.compare(b.deaths, a.deaths))
+		.forEach(r -> card.add(line(r.name, String.valueOf(r.deaths), r.kind == PlayerKind.LOCAL ? GOLD : null)));
+		if (report.getWipes() > 0)
+		{
+			card.add(line("Wipes", String.valueOf(report.getWipes()), WIPE));
 		}
 		return card;
 	}

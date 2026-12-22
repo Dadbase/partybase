@@ -26,6 +26,7 @@ package com.dadbase.partybase.dps.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -124,6 +125,7 @@ public class FightTracker
 			f.target(targetKey, npcId, npcName, boss).hitAt(now);
 			f.player(player, kind).addHit(targetKey, amount, miss, source);
 			f.phaseHit(now, targetKey, npcId, npcName, player, amount, miss);
+			f.alive(now, player);
 			f.activity(now);
 		}
 	}
@@ -174,6 +176,7 @@ public class FightTracker
 			{
 				p.addEstimate(targetKey, amount, miss);
 				f.phaseEstimate(now, targetKey, player, amount, miss);
+				f.alive(now, player);
 			}
 		}
 	}
@@ -220,6 +223,40 @@ public class FightTracker
 			if (f == current && bossPart != null)
 			{
 				bossPart.player(player, kind).addHeal(type, amount, overheal);
+			}
+		}
+	}
+
+	// ---- deaths ----
+
+	/**
+	 * A player died. It counts for the running fight, or for one that ended just now (dying with the boss).
+	 * @param hits their last hits, newest first; empty when only seen
+	 */
+	public void playerDied(long now, String player, PlayerKind kind, List<Death.Hit> hits)
+	{
+		List<Fight> fights = live();
+		if (fights.isEmpty())
+		{
+			for (Fight f : history)
+			{
+				if (now - f.endMs > LATE_REPORT_MS)
+				{
+					break;
+				}
+				if (!f.run)
+				{
+					fights.add(f);
+				}
+			}
+		}
+		for (Fight f : fights)
+		{
+			// a player who is only seen may be a passer-by, so they must have joined the fight
+			if (kind != PlayerKind.ESTIMATE || f.players.containsKey(player))
+			{
+				f.player(player, kind);
+				f.died(now, player, hits);
 			}
 		}
 	}
@@ -493,6 +530,14 @@ public class FightTracker
 				run.player(p.name, p.kind).merge(only, key -> runKey(f, key));
 			}
 		}
+		for (Fight f : parts)
+		{
+			if (f.partOf == null && !f.run && f.deaths != null)
+			{
+				f.deaths.stream().filter(d -> d.atMs >= startMs && d.atMs <= endMs).forEach(d -> run.deaths.add(d.copy()));
+			}
+		}
+		run.deaths.sort(Comparator.comparingLong(d -> d.atMs));
 		run.lastActivityMs = endMs;
 		run.finish(endMs, reason);
 		if (endMs - startMs > activeMs)

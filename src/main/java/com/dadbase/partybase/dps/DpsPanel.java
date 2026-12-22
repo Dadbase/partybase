@@ -144,6 +144,7 @@ class DpsPanel extends JPanel
 		BOSSES(true),
 		MONSTERS(false),
 		FIGHT(true),
+		DEATHS(true),
 		BOSS_TIMES(true),
 		PLAYERS(true),
 		TARGETS(false),
@@ -177,6 +178,9 @@ class DpsPanel extends JPanel
 	private final Map<String, Boolean> openMeters = new HashMap<>();
 	/** Monsters in the monster stats that show their card (this session only). */
 	private final Set<String> openMonsters = new HashSet<>();
+
+	/** Deaths that show all their hits, by the start of their fight (this session only). */
+	private final Map<Long, Set<Integer>> openDeaths = new HashMap<>();
 
 	DpsPanel(DpsModule plugin, DpsOverlay overlay)
 	{
@@ -439,6 +443,12 @@ class DpsPanel extends JPanel
 			content.add(Box.createVerticalStrut(4));
 			content.add(FightCards.summary(d));
 		}
+		if (!r.getDeaths().isEmpty() && addHeading("Deaths", Part.DEATHS, r.getDeaths().size()))
+		{
+			content.add(Box.createVerticalStrut(4));
+			content.add(d.fights > 0 ? FightCards.deathCounts(r)
+				: FightCards.deaths(r, openDeaths(d.startMs), i -> toggleDeath(d.startMs, i)));
+		}
 		if (!d.bossTimes.isEmpty() && addHeading("Boss times", Part.BOSS_TIMES, d.bossTimes.size()))
 		{
 			content.add(Box.createVerticalStrut(4));
@@ -525,6 +535,21 @@ class DpsPanel extends JPanel
 		if (!openMonsters.remove(name))
 		{
 			openMonsters.add(name);
+		}
+		plugin.requestPanelUpdate();
+	}
+
+	private Set<Integer> openDeaths(long fightStartMs)
+	{
+		return openDeaths.computeIfAbsent(fightStartMs, k -> new HashSet<>());
+	}
+
+	private void toggleDeath(long fightStartMs, int index)
+	{
+		Set<Integer> open = openDeaths(fightStartMs);
+		if (!open.remove(index))
+		{
+			open.add(index);
 		}
 		plugin.requestPanelUpdate();
 	}

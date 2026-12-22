@@ -313,7 +313,7 @@ class CombatEvents
 			|| type == HitsplatID.BURN || type == HitsplatID.BLEED;
 	}
 
-	private static boolean isDamageOnPlayer(Hitsplat hitsplat)
+	static boolean isDamageOnPlayer(Hitsplat hitsplat)
 	{
 		int type = hitsplat.getHitsplatType();
 		return hitsplat.isMine() || hitsplat.isOthers() || isEffect(type) || type == HitsplatID.DOOM;

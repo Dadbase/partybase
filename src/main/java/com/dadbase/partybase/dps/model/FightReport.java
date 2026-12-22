@@ -58,6 +58,7 @@ public class FightReport
 		/** Wasted food and potion healing. */
 		public long overheal;
 		public long damageTaken;
+		public int deaths;
 		/** Damage per weapon / spell, biggest first. Empty when not known. */
 		public List<SourceRow> sources = new ArrayList<>();
 
@@ -111,6 +112,19 @@ public class FightReport
 		public Map<String, TargetDamage> attacksByPlayer = new LinkedHashMap<>();
 	}
 
+	/** One death, with the fight's clock when it happened. */
+	public static class DeathRow
+	{
+		public String player;
+		public PlayerKind kind;
+		public long clockMs;
+		public boolean wipe;
+		/** Newest first; empty when the hits are not known. */
+		public List<Death.Hit> hits;
+	}
+
+	/** Oldest first. In a total of several fights the clock times are not set. */
+	private final List<DeathRow> deaths = new ArrayList<>();
 	private final List<PlayerRow> rows = new ArrayList<>();
 	private final List<TargetRow> targets = new ArrayList<>();
 	private long totalDamage;
@@ -161,6 +175,7 @@ public class FightReport
 		}
 
 		r.buildTargets(fight, bossOnly);
+		r.buildDeaths(fight);
 		return r;
 	}
 
@@ -212,6 +227,40 @@ public class FightReport
 			}
 		}
 		return sourceRows(bySource, playerDamage);
+	}
+
+	private void buildDeaths(Fight fight)
+	{
+		if (fight.deaths == null)
+		{
+			return;
+		}
+		for (Death d : fight.deaths)
+		{
+			PlayerRow player = row(d.player);
+			DeathRow row = new DeathRow();
+			row.player = d.player;
+			row.kind = player == null ? PlayerKind.PARTY : player.kind;
+			row.clockMs = fight.mergedFights > 0 ? 0 : fight.clockAt(d.atMs);
+			row.wipe = d.wipe;
+			row.hits = d.hits;
+			deaths.add(row);
+			if (player != null)
+			{
+				player.deaths++;
+			}
+		}
+	}
+
+	public List<DeathRow> getDeaths()
+	{
+		return deaths;
+	}
+
+	/** Times everyone in the fight was dead. */
+	public int getWipes()
+	{
+		return (int) deaths.stream().filter(d -> d.wipe).count();
 	}
 
 	/** Damage per weapon or spell, biggest first; {@code totalDamage} is 100%. */
